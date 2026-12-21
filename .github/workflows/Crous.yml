@@ -1,0 +1,23 @@
+name: Alerte Crous
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: crous
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 bot_crous.py
+        env:
+          CROUS_URL: ${{ secrets.CROUS_URL }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+      - name: Mémoriser les annonces
+        run: |
+          git config user.name "bot-crous"
+          git config user.email "bot-crous@users.noreply.github.com"
+          git add vus.json
+          git diff --cached --quiet || (git commit -m "maj annonces" && git push)
